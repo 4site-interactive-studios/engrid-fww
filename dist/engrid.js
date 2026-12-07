@@ -17,7 +17,7 @@
  *
  *  ENGRID PAGE TEMPLATE ASSETS
  *
- *  Date: Monday, December 7, 2026 @ 13:22:45 ET
+ *  Date: Monday, December 7, 2026 @ 14:41:27 ET
  *  By: fernando
  *  ENGrid styles: v0.28.9
  *  ENGrid scripts: v0.28.9
@@ -29023,17 +29023,19 @@ class DonationLightboxForm {
         }
         const cardHolderName = form.querySelector("#en__field_supporter_creditCardHolderName");
         const cardHolderNameBlock = form.querySelector(".en__field--creditCardHolderName");
-        const cardHolderNameValid = !!cardHolderName.value;
-        if (!cardHolderNameValid) {
-          this.scrollToElement(cardHolderName);
-          this.sendMessage("error", "Please enter a valid cardholder name");
-          if (cardHolderNameBlock) {
-            cardHolderNameBlock.classList.add("has-error");
-          }
-          return false;
-        } else {
-          if (cardHolderNameBlock) {
-            cardHolderNameBlock.classList.remove("has-error");
+        if (this.isConsolidated() && cardHolderName) {
+          const cardHolderNameValid = !!cardHolderName.value.trim();
+          if (!cardHolderNameValid) {
+            this.scrollToElement(cardHolderName);
+            this.sendMessage("error", "Please enter a valid cardholder name");
+            if (cardHolderNameBlock) {
+              cardHolderNameBlock.classList.add("has-error");
+            }
+            return false;
+          } else {
+            if (cardHolderNameBlock) {
+              cardHolderNameBlock.classList.remove("has-error");
+            }
           }
         }
       }
@@ -29309,6 +29311,7 @@ class DonationLightboxForm {
     return !!(element.offsetWidth || element.offsetHeight || element.getClientRects().length);
   }
   prepareCardAccordion() {
+    if (!this.isConsolidated()) return;
     const cardOption = document.querySelector(".give-by-select .en__field__item.card");
     const cardNumber = document.querySelector(".en__field--ccnumber");
     const cardFields = cardNumber?.closest(".en__component--formblock");
@@ -29323,6 +29326,7 @@ class DonationLightboxForm {
     cardFields.classList.add("card-payment-accordion");
   }
   prepareAchAccordion() {
+    if (!this.isConsolidated()) return;
     const achOption = document.querySelector(".give-by-select .en__field__item.ach");
     const achFields = document.querySelector(".giveBySelect-ACH")?.closest(".en__component--formblock");
     if (!achOption || !achFields || achFields.contains(achOption)) return;
@@ -29354,11 +29358,15 @@ class DonationLightboxForm {
             if (paymentType) {
               paymentType.value = "card";
             }
-            item.closest(".en__field__item")?.classList.add("is-expanded");
-            document.querySelector(".en__field__item.ach")?.classList.remove("is-expanded");
-          } else if (item.value === "ACH") {
-            document.querySelector(".en__field__item.card")?.classList.remove("is-expanded");
-            item.closest(".en__field__item")?.classList.add("is-expanded");
+          }
+          if (this.isConsolidated() && (item.value === "card" || item.value === "ACH")) {
+            if (item.value === "card") {
+              item.closest(".en__field__item")?.classList.add("is-expanded");
+              document.querySelector(".en__field__item.ach")?.classList.remove("is-expanded");
+            } else {
+              document.querySelector(".en__field__item.card")?.classList.remove("is-expanded");
+              item.closest(".en__field__item")?.classList.add("is-expanded");
+            }
           } else {
             document.querySelector(".en__field__item.card")?.classList.remove("is-expanded");
             document.querySelector(".en__field__item.ach")?.classList.remove("is-expanded");

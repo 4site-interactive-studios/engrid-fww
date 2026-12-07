@@ -776,19 +776,25 @@ export default class DonationLightboxForm {
           }
         }
 
-        const cardHolderName = form.querySelector("#en__field_supporter_creditCardHolderName");
-        const cardHolderNameBlock = form.querySelector(".en__field--creditCardHolderName");
-        const cardHolderNameValid = !!cardHolderName.value;
-        if (!cardHolderNameValid) {
-          this.scrollToElement(cardHolderName);
-          this.sendMessage("error", "Please enter a valid cardholder name");
-          if (cardHolderNameBlock) {
-            cardHolderNameBlock.classList.add("has-error");
-          }
-          return false;
-        } else {
-          if (cardHolderNameBlock) {
-            cardHolderNameBlock.classList.remove("has-error");
+        const cardHolderName = form.querySelector(
+          "#en__field_supporter_creditCardHolderName"
+        );
+        const cardHolderNameBlock = form.querySelector(
+          ".en__field--creditCardHolderName"
+        );
+        if (this.isConsolidated() && cardHolderName) {
+          const cardHolderNameValid = !!cardHolderName.value.trim();
+          if (!cardHolderNameValid) {
+            this.scrollToElement(cardHolderName);
+            this.sendMessage("error", "Please enter a valid cardholder name");
+            if (cardHolderNameBlock) {
+              cardHolderNameBlock.classList.add("has-error");
+            }
+            return false;
+          } else {
+            if (cardHolderNameBlock) {
+              cardHolderNameBlock.classList.remove("has-error");
+            }
           }
         }
       }
@@ -1114,6 +1120,7 @@ export default class DonationLightboxForm {
     );
   }
   prepareCardAccordion() {
+    if (!this.isConsolidated()) return;
     const cardOption = document.querySelector(
       ".give-by-select .en__field__item.card"
     );
@@ -1132,6 +1139,7 @@ export default class DonationLightboxForm {
     cardFields.classList.add("card-payment-accordion");
   }
   prepareAchAccordion() {
+    if (!this.isConsolidated()) return;
     const achOption = document.querySelector(
       ".give-by-select .en__field__item.ach"
     );
@@ -1180,16 +1188,22 @@ export default class DonationLightboxForm {
             if (paymentType) {
               paymentType.value = "card";
             }
-
-            item.closest(".en__field__item")?.classList.add("is-expanded");
-            document
-              .querySelector(".en__field__item.ach")
-              ?.classList.remove("is-expanded");
-          } else if (item.value === "ACH") {
-            document
-              .querySelector(".en__field__item.card")
-              ?.classList.remove("is-expanded");
-            item.closest(".en__field__item")?.classList.add("is-expanded");
+          }
+          if (
+            this.isConsolidated() &&
+            (item.value === "card" || item.value === "ACH")
+          ) {
+            if (item.value === "card") {
+              item.closest(".en__field__item")?.classList.add("is-expanded");
+              document
+                .querySelector(".en__field__item.ach")
+                ?.classList.remove("is-expanded");
+            } else {
+              document
+                .querySelector(".en__field__item.card")
+                ?.classList.remove("is-expanded");
+              item.closest(".en__field__item")?.classList.add("is-expanded");
+            }
           } else {
             document
               .querySelector(".en__field__item.card")
