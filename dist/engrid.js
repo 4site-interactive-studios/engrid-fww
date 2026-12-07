@@ -17,8 +17,8 @@
  *
  *  ENGRID PAGE TEMPLATE ASSETS
  *
- *  Date: Thursday, November 19, 2026 @ 08:34:54 ET
- *  By: pedroluan
+ *  Date: Monday, December 7, 2026 @ 13:22:45 ET
+ *  By: fernando
  *  ENGrid styles: v0.28.9
  *  ENGrid scripts: v0.28.9
  *
@@ -29854,15 +29854,11 @@ const options = {
     label: "Get Tickets"
   }],
   RememberMe: {
-    remoteUrl: 'https://rememberme.foodandwaterwatch.org',
-    fieldNames: ["supporter.firstName", "supporter.lastName", "supporter.emailAddress", "supporter.phoneNumber2", "supporter.address1", "supporter.city", "supporter.postcode", "supporter.region", "supporter.country",
-    // "transaction.donationAmt" is intentionally not remembered: ENgrid's
-    // RememberMe saves the checked radio value, so an "Other" gift is stored
-    // as the literal "other" and restored as an empty Other amount ($0).
-    "transaction.recurrfreq"],
-    fieldClearSelectorTarget: '.your-information-header',
-    fieldClearLabel: 'Welcome Back! {Not $username}?',
-    fieldClearSelectorTargetLocation: 'rightSide',
+    remoteUrl: "https://rememberme.foodandwaterwatch.org",
+    fieldNames: ["supporter.firstName", "supporter.lastName", "supporter.emailAddress", "supporter.phoneNumber2", "supporter.address1", "supporter.city", "supporter.postcode", "supporter.region", "supporter.country"],
+    fieldClearSelectorTarget: ".your-information-header",
+    fieldClearLabel: "Welcome Back! {Not $username}?",
+    fieldClearSelectorTargetLocation: "rightSide",
     checked: true,
     encryptData: true,
     hide: true
