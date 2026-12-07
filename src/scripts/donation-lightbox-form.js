@@ -335,7 +335,7 @@ export default class DonationLightboxForm {
         if (key == 0) {
           sectionNavigation.innerHTML = `
         <button class="section-navigation__next" data-section-id="${key}">
-          <span>Donate Today</span>
+          <span>Next</span>
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 14 14">
               <path fill="currentColor" d="M7.687 13.313c-.38.38-.995.38-1.374 0-.38-.38-.38-.996 0-1.375L10 8.25H1.1c-.608 0-1.1-.493-1.1-1.1 0-.608.492-1.1 1.1-1.1h9.2L6.313 2.062c-.38-.38-.38-.995 0-1.375s.995-.38 1.374 0L14 7l-6.313 6.313z"/>
           </svg>
@@ -369,11 +369,21 @@ export default class DonationLightboxForm {
         </button>
       `;
         }
-        if (key + 1 < sectionTotal) {
-          sectionCount.innerHTML = `
-          <span class="section-count__current">${key + 1}</span> of
-          <span class="section-count__total">${sectionTotal}</span>
-        `;
+        if (key < sectionTotal) {
+          sectionCount.setAttribute("role", "progressbar");
+          sectionCount.setAttribute("aria-valuemin", "1");
+          sectionCount.setAttribute("aria-valuemax", sectionTotal);
+          sectionCount.setAttribute("aria-valuenow", key);
+          sectionCount.setAttribute(
+            "aria-label",
+            `Step ${key} of ${sectionTotal}`
+          );
+          sectionCount.innerHTML = Array.from(
+            { length: sectionTotal },
+            (_, index) =>
+              `<span class="section-count__bar${index === key ? " is-active" : ""
+              }" aria-hidden="true"></span>`
+          ).join("");
         }
       } else {
         // Single Section Pages
@@ -399,7 +409,15 @@ export default class DonationLightboxForm {
           e.preventDefault();
           const ccnumberBlock = document.querySelector(".en__field--ccnumber");
           const ccnumberSection = this.getSectionId(ccnumberBlock);
-          if (ccnumberSection == key) {
+          // The card fields share this section with the other payment options
+          // (accordion), so only force "card" if the donor didn't pick another
+          // option, like ACH. Otherwise we would overwrite their choice.
+          const selectedGiveBy = document.querySelector(
+            "input[name='transaction.giveBySelect']:checked"
+          );
+          const isOtherPaymentSelected =
+            !!selectedGiveBy && selectedGiveBy.value.toLowerCase() !== "card";
+          if (ccnumberSection == key && !isOtherPaymentSelected) {
             // Set payment type to credit card if we're on the credit card section
             const paymentType = document.querySelector(
               "#en__field_transaction_paymenttype"
@@ -441,7 +459,7 @@ export default class DonationLightboxForm {
               const paymentType = document.querySelector(
                 "#en__field_transaction_paymenttype"
               ).value;
-              if (paymentType != "paypal") {
+              if (paymentType.toLowerCase() != "paypal") {
                 this.sendMessage("status", "loading");
               } else {
                 // If Paypal, submit the form on a new tab
@@ -481,6 +499,9 @@ export default class DonationLightboxForm {
         });
       section.querySelector(".en__component").append(sectionNavigation);
       section.querySelector(".en__component").append(sectionCount);
+      if (key > 0 && this.isConsolidated()) {
+        this.addTopBackButton(section, key);
+      }
     });
     const digitalWallets = document.querySelector(".digital-wallets-wrapper");
     if (digitalWallets) {
@@ -497,6 +518,29 @@ export default class DonationLightboxForm {
       });
       digitalWallets.prepend(backLink);
     }
+  }
+  isConsolidated() {
+    return document.body.classList.contains("multistep-consolidated-form");
+  }
+  // Consolidated layout: back button on the left of the step indicator
+  // (.section-count). It replaces the bottom back button and the digital
+  // wallets back link, which are hidden by CSS.
+  addTopBackButton(section, key) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.classList.add("section-back-top");
+    button.setAttribute("aria-label", "Back");
+    button.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16" aria-hidden="true">
+          <path fill="currentColor" d="M7.214.786c.434-.434 1.138-.434 1.572 0 .433.434.433 1.137 0 1.571L4.57 6.572h10.172c.694 0 1.257.563 1.257 1.257s-.563 1.257-1.257 1.257H4.229l4.557 4.557c.433.434.433 1.137 0 1.571-.434.434-1.138.434-1.572 0L0 8 7.214.786z"/>
+        </svg>
+      `;
+    button.addEventListener("click", (e) => {
+      e.preventDefault();
+      this.scrollToSection(key - 1, key);
+    });
+    // Same parent as .section-count, so both are positioned from the same box
+    section.querySelector(".en__component").prepend(button);
   }
   // Update section-count based on visible sections
   updateSectionCount() {
@@ -731,6 +775,28 @@ export default class DonationLightboxForm {
             cvvBlock.classList.remove("has-error");
           }
         }
+
+        const cardHolderName = form.querySelector(
+          "#en__field_supporter_creditCardHolderName"
+        );
+        const cardHolderNameBlock = form.querySelector(
+          ".en__field--creditCardHolderName"
+        );
+        if (this.isConsolidated() && cardHolderName) {
+          const cardHolderNameValid = !!cardHolderName.value.trim();
+          if (!cardHolderNameValid) {
+            this.scrollToElement(cardHolderName);
+            this.sendMessage("error", "Please enter a valid cardholder name");
+            if (cardHolderNameBlock) {
+              cardHolderNameBlock.classList.add("has-error");
+            }
+            return false;
+          } else {
+            if (cardHolderNameBlock) {
+              cardHolderNameBlock.classList.remove("has-error");
+            }
+          }
+        }
       }
       // Validate Bank Details
       if (paymentType && paymentType.value.toLowerCase() === "ach") {
@@ -740,8 +806,14 @@ export default class DonationLightboxForm {
         if (!routingNumber) return;
         const bankSection = this.getSectionId(routingNumber);
         if (sectionId === false || sectionId == bankSection) {
-          // All form fields from this section are mandatory if the payment type is ACH
-          const mandatoryFields = this.sections[bankSection].querySelectorAll(
+          // All the bank fields are mandatory if the payment type is ACH. When
+          // they live inside the ACH accordion, the section is shared with the
+          // card fields and the other payment options, so only validate the
+          // accordion. Otherwise, validate the whole (dedicated) section.
+          const bankFields =
+            routingNumber.closest(".ach-payment-accordion") ||
+            this.sections[bankSection];
+          const mandatoryFields = bankFields.querySelectorAll(
             "input:not([type='hidden'])"
           );
           let hasError = false;
@@ -939,6 +1011,12 @@ export default class DonationLightboxForm {
       arrow.classList.remove("bounce");
     }
   }
+  // Same rule as ENgrid's LiveVariables: whole amounts without decimals,
+  // anything else with two (10.3 -> 10.30)
+  formatAmount(amount) {
+    const cents = Math.round(Number(amount) * 100);
+    return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2);
+  }
   changeSubmitButton() {
     const submit = document.querySelector(".section-navigation__submit");
     const amount = this.checkNested(
@@ -948,7 +1026,10 @@ export default class DonationLightboxForm {
       "enjs",
       "getDonationTotal"
     )
-      ? "$" + window.EngagingNetworks.require._defined.enjs.getDonationTotal()
+      ? "$" +
+        this.formatAmount(
+          window.EngagingNetworks.require._defined.enjs.getDonationTotal()
+        )
       : null;
     let frequency = this.frequency.getInstance().frequency;
     let label = submit ? submit.dataset.label : "";
@@ -975,8 +1056,10 @@ export default class DonationLightboxForm {
         );
         if (paymentType) {
           paymentType.value = btn.className.substr(15);
-          // Go to the next section
-          this.scrollToNextSection();
+          // Go to the next section, only if the current one is valid
+          if (this.validateForm(this.currentSectionId)) {
+            this.scrollToNextSection();
+          }
         }
       });
     });
@@ -1036,6 +1119,41 @@ export default class DonationLightboxForm {
       element.getClientRects().length
     );
   }
+  prepareCardAccordion() {
+    if (!this.isConsolidated()) return;
+    const cardOption = document.querySelector(
+      ".give-by-select .en__field__item.card"
+    );
+    const cardNumber = document.querySelector(".en__field--ccnumber");
+    const cardFields = cardNumber?.closest(".en__component--formblock");
+    const cardFlags = document.querySelector(".credit-card-flags");
+
+    if (!cardOption || !cardFields || cardFields.contains(cardOption)) return;
+
+    const placeholder = document.createComment("Credit card fields");
+    cardFields.parentNode.insertBefore(placeholder, cardFields);
+    if (cardFlags && !cardFields.contains(cardFlags)) {
+      cardFields.append(cardFlags);
+    }
+    cardOption.appendChild(cardFields);
+    cardFields.classList.add("card-payment-accordion");
+  }
+  prepareAchAccordion() {
+    if (!this.isConsolidated()) return;
+    const achOption = document.querySelector(
+      ".give-by-select .en__field__item.ach"
+    );
+    const achFields = document
+      .querySelector(".giveBySelect-ACH")
+      ?.closest(".en__component--formblock");
+
+    if (!achOption || !achFields || achFields.contains(achOption)) return;
+
+    const placeholder = document.createComment("ACH fields");
+    achFields.parentNode.insertBefore(placeholder, achFields);
+    achOption.appendChild(achFields);
+    achFields.classList.add("ach-payment-accordion");
+  }
   addEvents() {
     const feeCover = document.querySelector("#en__field_transaction_feeCover");
     if (feeCover) {
@@ -1053,6 +1171,8 @@ export default class DonationLightboxForm {
     this.amount
       .getInstance()
       .onAmountChange.subscribe(() => this.changeSubmitButton());
+    this.prepareCardAccordion();
+    this.prepareAchAccordion();
     // Payment Type Radio Change
     const paymentType = document.querySelectorAll(
       "input[name='transaction.giveBySelect']"
@@ -1069,10 +1189,38 @@ export default class DonationLightboxForm {
               paymentType.value = "card";
             }
           }
-          console.log(`Payment type changed to: ${item.value.toLowerCase()}`);
-          window.setTimeout(() => {
-            this.scrollToNextSection();
-          }, 100);
+          if (
+            this.isConsolidated() &&
+            (item.value === "card" || item.value === "ACH")
+          ) {
+            if (item.value === "card") {
+              item.closest(".en__field__item")?.classList.add("is-expanded");
+              document
+                .querySelector(".en__field__item.ach")
+                ?.classList.remove("is-expanded");
+            } else {
+              document
+                .querySelector(".en__field__item.card")
+                ?.classList.remove("is-expanded");
+              item.closest(".en__field__item")?.classList.add("is-expanded");
+            }
+          } else {
+            document
+              .querySelector(".en__field__item.card")
+              ?.classList.remove("is-expanded");
+            document
+              .querySelector(".en__field__item.ach")
+              ?.classList.remove("is-expanded");
+            console.log(`Payment type changed to: ${item.value.toLowerCase()}`);
+            window.setTimeout(() => {
+              // Validate the current section (frequency + amount) before
+              // auto-advancing, otherwise donors can reach the PayPal/Venmo
+              // step with no amount (e.g. "Other" selected and empty).
+              if (this.validateForm(this.currentSectionId)) {
+                this.scrollToNextSection();
+              }
+            }, 100);
+          }
         });
       });
     }
@@ -1131,7 +1279,10 @@ export default class DonationLightboxForm {
     const sectionsWithGiveBySelect = new Set();
     giveBySelectItems.forEach((item) => {
       // Skip if the element is inside digital-wallets-wrapper
-      if (item.closest(".digital-wallets-wrapper")) {
+      if (
+        item.closest(".digital-wallets-wrapper") ||
+        item.closest(".card-payment-accordion, .ach-payment-accordion")
+      ) {
         console.log(
           `Skipping giveBySelect- element in digital-wallets-wrapper: ${item.className}`
         );
@@ -1163,7 +1314,12 @@ export default class DonationLightboxForm {
       // Only get giveBySelect- elements that are not in digital-wallets-wrapper
       const sectionItems = Array.from(
         section.querySelectorAll("[class*='giveBySelect-']")
-      ).filter((item) => !item.closest(".digital-wallets-wrapper"));
+      ).filter(
+        (item) =>
+          !item.closest(
+            ".digital-wallets-wrapper, .card-payment-accordion, .ach-payment-accordion"
+          )
+      );
       console.log(
         `Section ${sectionId} has ${sectionItems.length} giveBySelect- elements (excluding digital-wallets-wrapper)`
       );
