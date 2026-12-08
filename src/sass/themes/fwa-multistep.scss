@@ -963,6 +963,12 @@
     }
   }
 
+  // Outside the lightbox iframe, #engrid is capped at 270px and centered,
+  // so 100vw would push the form past the right edge of the page.
+  &:not([data-engrid-embedded]) form.en__component > .en__component {
+    width: auto;
+  }
+
   .en__field--recurrfreq {
     margin-bottom: 8px !important;
 
