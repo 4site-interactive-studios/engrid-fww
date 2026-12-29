@@ -9,6 +9,9 @@
 @import "./page-template-fonts";
 @import "./page-template-styles";
 
+/* TICKETING PAGE STYLES */
+@import "./ticketing-page.scss";
+
 /* ENGRID PAGE TEMPLATES MAKES THE BODY INVISIBLE SO THE USER NEVER SEE'S AN UNSTYLED PAGE*/
 /* THIS MAKES THE BODY VISIBLE AFTER IT'S DOWNLOADED AND PARSED BY THE BROWSER */
 body {

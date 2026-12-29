@@ -19,7 +19,7 @@
  *
  *  ENGRID PAGE TEMPLATE ASSETS
  *
- *  Date: Tuesday, December 8, 2026 @ 09:59:26 ET
+ *  Date: Tuesday, December 29, 2026 @ 14:29:16 ET
  *  By: pedroluan
  *  ENGrid styles: v0.28.9
  *  ENGrid scripts: v0.28.9
@@ -10757,6 +10757,43 @@ body[data-engrid-theme=fwa][data-engrid-subtheme=multistep].multistep-consolidat
 }
 body[data-engrid-theme=fwa][data-engrid-subtheme=multistep].multistep-consolidated-form .section-navigation__next span,body[data-engrid-theme=fwa][data-engrid-subtheme=multistep].multistep-consolidated-form .section-navigation__next svg,body[data-engrid-theme=fwa][data-engrid-subtheme=multistep].multistep-consolidated-form .section-navigation__submit span,body[data-engrid-theme=fwa][data-engrid-subtheme=multistep].multistep-consolidated-form .section-navigation__submit svg{
   color:#000 !important;
+}
+.date-time-container{
+  align-items:center;
+  display:flex;
+  flex-direction:row;
+  gap:4.5px;
+  margin-bottom:12px;
+  margin-top:6px;
+}
+.date-time-container .date-time-item h3{
+  font-size:20px;
+  padding-left:0;
+}
+.date-time-container .date-time-item h3,.date-time-container .date-time-item p{
+  line-height:24px;
+  margin-bottom:0 !important;
+  margin-top:0 !important;
+}
+.date-time-container .date-time-divider{
+  border:0;
+  border-top:1px solid var(--color_black);
+  margin:0;
+  transform:rotate(-72deg);
+  width:45px;
+}
+
+@media (max-width:619px){
+  .ticketing-page-h1{
+    font-size:32px;
+  }
+  .ticketing-page-p{
+    font-size:16px;
+  }
+  .date-time-item h3,.date-time-item p{
+    font-size:16px !important;
+    line-height:20px !important;
+  }
 }
 body{
   opacity:1;
