@@ -19,7 +19,7 @@
  *
  *  ENGRID PAGE TEMPLATE ASSETS
  *
- *  Date: Tuesday, December 29, 2026 @ 14:29:16 ET
+ *  Date: Tuesday, December 29, 2026 @ 16:09:51 ET
  *  By: pedroluan
  *  ENGrid styles: v0.28.9
  *  ENGrid scripts: v0.28.9
@@ -10783,6 +10783,45 @@ body[data-engrid-theme=fwa][data-engrid-subtheme=multistep].multistep-consolidat
   width:45px;
 }
 
+.tickets-included-and-perks-container{
+  display:flex;
+  flex-direction:row;
+  gap:12px;
+}
+.tickets-included-and-perks-container .tickets-included{
+  background-color:#e1ebf7;
+  display:inline-flex;
+  height:23px;
+  padding:4px 10px;
+  width:fit-content;
+}
+.tickets-included-and-perks-container .perks-p,.tickets-included-and-perks-container .tickets-included-p{
+  align-items:center;
+  color:var(--fww-blue);
+  display:inline-flex;
+  font-family:GraphikSemiBold;
+  font-size:14px;
+  gap:4px;
+  height:15px;
+  justify-content:center;
+  line-height:normal;
+  margin:0;
+  position:relative;
+}
+.tickets-included-and-perks-container .tickets-included-p:before{
+  content:url("data:image/svg+xml;charset=utf-8,%3Csvg width='11' height='12' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2.212 11.256c0-.121-.023-.182-.07-.182l-.322.154c0-.065-.037-.112-.112-.14l-.112-.014a.592.592 0 0 0-.28.098.979.979 0 0 0-.07-.14 1.92 1.92 0 0 1-.07-.126c-.121-.233-.243-.49-.364-.77L.49 9.31a44.124 44.124 0 0 0-.224-.616 5.608 5.608 0 0 1-.126-.546c-.047-.243-.093-.55-.14-.924.103.065.182.098.238.098.065 0 .126-.098.182-.294.028.037.08.056.154.056.056 0 .098-.019.126-.056l.224-.336.252.084h.014c.019 0 .037-.01.056-.028a.326.326 0 0 1 .084-.056c.075-.047.13-.07.168-.07l.042.014c.233.112.383.317.448.616.168.71.336 1.064.504 1.064.168 0 .364-.177.588-.532.112-.177.224-.383.336-.616.121-.233.243-.495.364-.784.019.112.037.168.056.168.047 0 .126-.117.238-.35.121-.233.313-.555.574-.966.15-.252.336-.537.56-.854A57.337 57.337 0 0 1 6.706 2.45c.252-.299.476-.555.672-.77a3.23 3.23 0 0 1 .434-.42c.355-.243.635-.476.84-.7a1.04 1.04 0 0 1-.042.182.59.59 0 0 0-.014.098c0 .037.019.056.056.056L9.044.7v.056c0 .075.019.112.056.112.028 0 .084-.042.168-.126.084-.084.13-.145.14-.182L9.38.756l.476-.28-.112.252c.15-.103.257-.154.322-.154.037 0 .066.023.084.07a.248.248 0 0 1 .028.112.385.385 0 0 1-.07.196 4.666 4.666 0 0 1-.182.266 6.45 6.45 0 0 1-.28.336c-.121.14-.308.35-.56.63-.252.27-.588.649-1.008 1.134a9.74 9.74 0 0 0-.518.644c-.233.299-.5.649-.798 1.05-.29.392-.579.789-.868 1.19-.29.401-.546.765-.77 1.092-.224.317-.383.555-.476.714l-.868 1.47c-.187.317-.34.579-.462.784a3.422 3.422 0 0 1-.28.406c-.14.168-.294.317-.462.448l-.126-.07-.112.07-.126.14Z' fill='%230057B8'/%3E%3C/svg%3E");
+}
+.tickets-included-and-perks-container .perks{
+  border-bottom:1.5px solid var(--fww-blue);
+  cursor:pointer;
+  height:23px;
+  width:fit-content;
+}
+.tickets-included-and-perks-container .perks-p:after{
+  content:url("data:image/svg+xml;charset=utf-8,%3Csvg width='14' height='14' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m12.685 5.25-4.943 4.942a1.05 1.05 0 0 1-1.484 0L1.315 5.25 2.8 3.765l4.2 4.2 4.2-4.2 1.485 1.485Z' fill='%230057B8'/%3E%3C/svg%3E");
+  height:14px;
+}
+
 @media (max-width:619px){
   .ticketing-page-h1{
     font-size:32px;
@@ -10793,6 +10832,10 @@ body[data-engrid-theme=fwa][data-engrid-subtheme=multistep].multistep-consolidat
   .date-time-item h3,.date-time-item p{
     font-size:16px !important;
     line-height:20px !important;
+  }
+  .tickets-included-and-perks-container{
+    flex-direction:column;
+    gap:23px;
   }
 }
 body{

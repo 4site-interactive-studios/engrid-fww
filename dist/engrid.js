@@ -17,7 +17,7 @@
  *
  *  ENGRID PAGE TEMPLATE ASSETS
  *
- *  Date: Tuesday, December 29, 2026 @ 14:29:16 ET
+ *  Date: Tuesday, December 29, 2026 @ 16:09:51 ET
  *  By: pedroluan
  *  ENGrid styles: v0.28.9
  *  ENGrid scripts: v0.28.9
@@ -29620,18 +29620,44 @@ const customScript = function (App, EnForm) {
   function makeDescriptionLists() {
     const descriptionLists = document.querySelectorAll(".en__ticket__desc");
     descriptionLists.forEach(list => {
-      if (list.textContent.includes("@@")) {
-        const items = list.textContent.split("@@").map(item => item.trim()).filter(item => item);
+      const originalText = list.textContent;
+      const hasCheckedList = originalText.includes("@@");
+      const items = originalText.split("@@").map(item => item.trim()).filter(item => item);
+      const ticketsIncluded = items.find(item => item.includes("++"));
+      if (!hasCheckedList && !ticketsIncluded) {
+        return;
+      }
+      list.innerHTML = "";
+      const ticketsIncludedAndPerksContainer = document.createElement("div");
+      ticketsIncludedAndPerksContainer.classList.add("tickets-included-and-perks-container");
+      if (ticketsIncluded) {
+        const ticketsIncludedDiv = document.createElement("div");
+        ticketsIncludedDiv.classList.add("tickets-included");
+        const ticketsIncludedP = document.createElement("p");
+        ticketsIncludedP.classList.add("tickets-included-p");
+        ticketsIncludedP.textContent = ticketsIncluded.replace("++", "").trim();
+        ticketsIncludedDiv.appendChild(ticketsIncludedP);
+        ticketsIncludedAndPerksContainer.appendChild(ticketsIncludedDiv);
+        list.appendChild(ticketsIncludedAndPerksContainer);
+      }
+      if (hasCheckedList) {
+        const perksDiv = document.createElement("div");
+        perksDiv.classList.add("perks");
+        const perksP = document.createElement("p");
+        perksP.classList.add("perks-p");
+        perksDiv.appendChild(perksP);
+        perksP.textContent = "View all perks";
+        ticketsIncludedAndPerksContainer.appendChild(perksDiv);
         const ul = document.createElement("ul");
         ul.classList.add("checked-list");
         items.forEach(item => {
+          if (item.includes("++")) {
+            return;
+          }
           const li = document.createElement("li");
-          li.innerHTML = `${item}`;
+          li.innerHTML = item;
           ul.appendChild(li);
         });
-
-        // Replace the div content with the unordered list
-        list.innerHTML = "";
         list.appendChild(ul);
       }
     });
