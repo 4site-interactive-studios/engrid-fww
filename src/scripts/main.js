@@ -184,16 +184,26 @@ export const customScript = function (App, EnForm) {
   }
 
   // EVENT PAGE JS
+  function addIdToTicketsAndTitles() {
+    const ticketsList = document.querySelectorAll(".en__ticket--ENBL");
 
+    ticketsList.forEach((ticket) => {
+      const ticketNumber = [...ticketsList].findIndex((t) => t === ticket) + 1;
+      ticket.setAttribute("id", `ticket-${ticketNumber}`);
+
+      const ticketName = ticket.querySelector('.en__ticket__name');
+      ticketName?.setAttribute("id", `ticket-name-${ticketNumber}`);
+    })
+  }
+  addIdToTicketsAndTitles();
   // Allows ticket editor to make an unordered list with checkmark bullets by separating items with '@@'
   function makeDescriptionLists() {
     const descriptionLists = document.querySelectorAll(".en__ticket__desc");
 
-
     descriptionLists.forEach((list) => {
       const originalText = list.textContent;
       const hasCheckedList = originalText.includes("@@");
-      
+
       const items = originalText
         .split("@@")
         .map((item) => item.trim())
@@ -204,39 +214,31 @@ export const customScript = function (App, EnForm) {
       if (!hasCheckedList && !ticketsIncluded) {
         return;
       }
-        
+
       list.innerHTML = "";
+
+      const isNewTicketingPage = document.body.classList.contains('new-ticketing-page');
 
       const ticketsIncludedAndPerksContainer = document.createElement("div");
       ticketsIncludedAndPerksContainer.classList.add("tickets-included-and-perks-container");
 
-      if (ticketsIncluded) {
-        const ticketsIncludedDiv = document.createElement("div");
-        ticketsIncludedDiv.classList.add("tickets-included");
-
-        const ticketsIncludedP = document.createElement("p");
-        ticketsIncludedP.classList.add("tickets-included-p");
-        ticketsIncludedP.textContent = ticketsIncluded
-          .replace("++", "")
-          .trim();
-        ticketsIncludedDiv.appendChild(ticketsIncludedP);
-
-        ticketsIncludedAndPerksContainer.appendChild(ticketsIncludedDiv);
+      if (isNewTicketingPage) {
         list.appendChild(ticketsIncludedAndPerksContainer);
+      }
 
+      if (ticketsIncluded) {
+        createTicketsIncludedDiv(ticketsIncluded, ticketsIncludedAndPerksContainer, list);
       }
 
       if (hasCheckedList) {
-        const perksDiv = document.createElement("div");
-        perksDiv.classList.add("perks");
-         const perksP = document.createElement("p");
-        perksP.classList.add("perks-p");
-        perksDiv.appendChild(perksP);
-        perksP.textContent = "View all perks";
-        ticketsIncludedAndPerksContainer.appendChild(perksDiv);
-
         const ul = document.createElement("ul");
-        ul.classList.add("checked-list");
+        ul.classList.add(`checked-list`);
+        const innerDiv = document.createElement("div");
+        innerDiv.classList.add("checked-list-inner");
+        ul.appendChild(innerDiv);
+
+        const itemNumber = [...descriptionLists].findIndex((listItem) => listItem === list) + 1;
+        createPerksDiv(ticketsIncludedAndPerksContainer, itemNumber, ul);
 
         items.forEach((item) => {
           if (item.includes("++")) {
@@ -244,7 +246,7 @@ export const customScript = function (App, EnForm) {
           }
           const li = document.createElement("li");
           li.innerHTML = item;
-          ul.appendChild(li);
+          innerDiv.appendChild(li);
         });
 
         list.appendChild(ul);
@@ -253,6 +255,87 @@ export const customScript = function (App, EnForm) {
     });
   }
   makeDescriptionLists();
+
+  function createTicketsIncludedDiv(ticketsIncluded, ticketsIncludedAndPerksContainer, list) {
+    const ticketsIncludedDiv = document.createElement("div");
+    ticketsIncludedDiv.classList.add("tickets-included");
+
+    const ticketsIncludedP = document.createElement("p");
+    ticketsIncludedP.classList.add("tickets-included-p");
+    ticketsIncludedP.textContent = ticketsIncluded
+      .replace("++", "")
+      .trim();
+    ticketsIncludedDiv.appendChild(ticketsIncludedP);
+
+    ticketsIncludedAndPerksContainer.appendChild(ticketsIncludedDiv);
+  }
+
+  function createPerksDiv(ticketsIncludedAndPerksContainer, itemNumber, checkedListElement) {
+    const perksDiv = document.createElement("div");
+    perksDiv.classList.add("perks");
+    const perksP = document.createElement("p");
+    perksP.classList.add("perks-p");
+    perksDiv.appendChild(perksP);
+    perksP.textContent = "View all perks";
+    ticketsIncludedAndPerksContainer.appendChild(perksDiv);
+
+    checkedListElement.classList.add("hidden");
+    handleShowPerks(ticketsIncludedAndPerksContainer,perksDiv, perksP, itemNumber, checkedListElement);
+  }
+
+  function handleShowPerks(ticketsIncludedAndPerksContainer, perksDiv, perksP, itemNumber, checkedListElement) {
+    ticketsIncludedAndPerksContainer.addEventListener("click", () => {
+      togglePerks();
+    });
+
+    const ticketNameElement = document.getElementById(`ticket-name-${itemNumber}`);
+    ticketNameElement.addEventListener("click", () => {
+      togglePerks();
+    });
+
+    function togglePerks() {
+      perksP.classList.toggle("active");
+
+      if (perksP.classList.contains("active")) {
+        updatePerksText("Close perks", perksDiv, perksP);
+      } else {
+        updatePerksText("View all perks", perksDiv, perksP);
+      }
+
+      const ticketElement = document.getElementById(`ticket-${itemNumber}`);
+      if (ticketElement) {
+        ticketElement.classList.toggle("active");
+        checkedListElement.classList.toggle("hidden");
+      }
+    }
+  }
+
+  function updatePerksText(newText, perksDiv, perksP) {
+    perksDiv.getAnimations().forEach((a) => a.cancel());
+
+    const startWidth = perksDiv.getBoundingClientRect().width;
+    const prevWhiteSpace = perksP.style.whiteSpace;
+    const prevOverflow = perksDiv.style.overflow;
+
+    perksP.style.whiteSpace = 'nowrap';
+    perksDiv.style.overflow = 'hidden';
+    perksDiv.style.width = 'max-content';
+    perksP.textContent = newText;
+
+    const endWidth = perksDiv.getBoundingClientRect().width;
+    perksDiv.style.width = '';
+
+    const anim = perksDiv.animate(
+      [{ width: `${startWidth}px` }, { width: `${endWidth}px` }],
+      { duration: 300, easing: 'ease', fill: 'forwards' }
+    );
+
+    anim.onfinish = () => {
+      perksDiv.style.overflow = prevOverflow;
+      perksP.style.whiteSpace = prevWhiteSpace;
+      anim.cancel();
+    };
+  }
 
   // Update the background color if the ticket amount is not 0
   function activatedTicket() {
@@ -458,35 +541,35 @@ export const customScript = function (App, EnForm) {
         const selector = pageJson.pageNumber === 3
           ? '.en__component--eventtickets'
           : '.body-main';
-  
+
         const targetElement = document.querySelector(selector);
         if (!targetElement) return;
-  
+
         const offset = 20; // Scroll to 20px above the element
         const targetY = targetElement.getBoundingClientRect().top + window.scrollY - offset;
-  
+
         const duration = 1250;
         const startY = window.scrollY;
         const startTime = performance.now();
-  
+
         function scrollStep(currentTime) {
           const elapsed = currentTime - startTime;
           const progress = Math.min(elapsed / duration, 1);
           const ease = progress < 0.5
             ? 2 * progress * progress
             : -1 + (4 - 2 * progress) * progress;
-  
+
           window.scrollTo(0, startY + (targetY - startY) * ease);
-  
+
           if (elapsed < duration) {
             requestAnimationFrame(scrollStep);
           }
         }
-  
+
         requestAnimationFrame(scrollStep);
       });
     }
   }
   scrollToSummary();
-  
+
 };

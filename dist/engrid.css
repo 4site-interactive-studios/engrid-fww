@@ -19,7 +19,7 @@
  *
  *  ENGRID PAGE TEMPLATE ASSETS
  *
- *  Date: Tuesday, December 29, 2026 @ 16:09:51 ET
+ *  Date: Wednesday, December 30, 2026 @ 09:03:58 ET
  *  By: pedroluan
  *  ENGrid styles: v0.28.9
  *  ENGrid scripts: v0.28.9
@@ -10783,7 +10783,40 @@ body[data-engrid-theme=fwa][data-engrid-subtheme=multistep].multistep-consolidat
   width:45px;
 }
 
+body.new-ticketing-page .en__ticket--ENBL{
+  background-color:initial;
+  border:none !important;
+  border-radius:0 !important;
+  transition:background-color .3s ease-in-out;
+}
+body.new-ticketing-page .en__ticket--ENBL.active{
+  background-color:#eff5fb !important;
+}
+body.new-ticketing-page .en__ticket--ENBL .en__ticket__name{
+  cursor:pointer;
+}
+body.new-ticketing-page .en__ticket--ENBL .checked-list{
+  display:grid;
+  grid-template-rows:1fr;
+  transition:grid-template-rows .3s ease;
+}
+body.new-ticketing-page .en__ticket--ENBL .checked-list .checked-list-inner{
+  min-height:0;
+  opacity:1;
+  overflow:hidden;
+  transition:opacity .22s ease .08s,visibility 0s linear 0s;
+}
+body.new-ticketing-page .en__ticket--ENBL .checked-list.hidden{
+  grid-template-rows:0fr;
+}
+body.new-ticketing-page .en__ticket--ENBL .checked-list.hidden .checked-list-inner{
+  opacity:0;
+  transition:opacity .18s ease 0s,visibility 0s linear .18s;
+  visibility:hidden;
+}
+
 .tickets-included-and-perks-container{
+  cursor:pointer;
   display:flex;
   flex-direction:row;
   gap:12px;
@@ -10820,6 +10853,12 @@ body[data-engrid-theme=fwa][data-engrid-subtheme=multistep].multistep-consolidat
 .tickets-included-and-perks-container .perks-p:after{
   content:url("data:image/svg+xml;charset=utf-8,%3Csvg width='14' height='14' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m12.685 5.25-4.943 4.942a1.05 1.05 0 0 1-1.484 0L1.315 5.25 2.8 3.765l4.2 4.2 4.2-4.2 1.485 1.485Z' fill='%230057B8'/%3E%3C/svg%3E");
   height:14px;
+  transform:rotate(0deg);
+  transition:transform .3s ease-in-out;
+}
+.tickets-included-and-perks-container .perks-p.active:after{
+  transform:rotate(-180deg);
+  transition:transform .3s ease-in-out;
 }
 
 @media (max-width:619px){

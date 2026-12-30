@@ -31,10 +31,56 @@
     }
 }
 
+body.new-ticketing-page{
+    .en__ticket--ENBL {
+        border: none !important;
+        border-radius: 0 !important;
+        background-color: transparent;
+        transition: background-color 0.3s ease-in-out;
+
+        &.active {
+            background-color: #EFF5FB !important;
+        }
+
+        .en__ticket__name {
+            cursor: pointer;
+        }
+
+        .checked-list {
+            display: grid;
+            grid-template-rows: 1fr;
+            transition: grid-template-rows 0.3s ease;
+
+            .checked-list-inner {
+                overflow: hidden;
+                min-height: 0;
+                opacity: 1;
+                transition:
+                    opacity 0.22s ease 0.08s,
+                    visibility 0s linear 0s;
+            }
+
+            &.hidden {
+                grid-template-rows: 0fr;
+
+                .checked-list-inner {
+                    opacity: 0;
+                    visibility: hidden;
+                    transition:
+                        opacity 0.18s ease 0s,
+                        visibility 0s linear 0.18s;
+                }
+            }
+        }
+        
+    }
+}
+
 .tickets-included-and-perks-container {
     display: flex;
     flex-direction: row;
     gap: 12px;
+    cursor: pointer;
 
     .tickets-included {
         background-color: #E1EBF7;
@@ -72,6 +118,13 @@
     .perks-p::after{
         height: 14px;
         content: url('data:image/svg+xml,<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12.6847 5.25002L7.74233 10.1924C7.33228 10.6025 6.66762 10.6025 6.25757 10.1924L1.31519 5.25002L2.79995 3.76526L6.99995 7.96526L11.2 3.76526L12.6847 5.25002Z" fill="%230057B8"/></svg>');
+        transform: rotate(0deg);
+        transition: transform 0.3s ease-in-out;
+    }
+
+    .perks-p.active::after{
+        transform: rotate(-180deg);
+        transition: transform 0.3s ease-in-out;
     }
 }
 
