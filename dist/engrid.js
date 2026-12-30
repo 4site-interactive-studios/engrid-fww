@@ -17,7 +17,7 @@
  *
  *  ENGRID PAGE TEMPLATE ASSETS
  *
- *  Date: Wednesday, December 30, 2026 @ 15:03:33 ET
+ *  Date: Wednesday, December 30, 2026 @ 15:07:29 ET
  *  By: pedroluan
  *  ENGrid styles: v0.28.9
  *  ENGrid scripts: v0.28.9
@@ -29679,7 +29679,9 @@ const customScript = function (App, EnForm) {
         innerDiv.classList.add("checked-list-inner");
         ul.appendChild(innerDiv);
         const itemNumber = [...descriptionLists].findIndex(listItem => listItem === list) + 1;
-        createPerksDiv(ticketsIncludedAndPerksContainer, itemNumber, ul, list);
+        if (isNewTicketingPage) {
+          createPerksDiv(ticketsIncludedAndPerksContainer, itemNumber, ul, list);
+        }
         items.forEach(item => {
           if (item.includes("++")) {
             return;
@@ -29688,8 +29690,12 @@ const customScript = function (App, EnForm) {
           li.innerHTML = item;
           innerDiv.appendChild(li);
         });
-        const ticketElement = document.getElementById(`ticket-${itemNumber}`);
-        ticketElement.appendChild(ul);
+        if (isNewTicketingPage) {
+          const ticketElement = document.getElementById(`ticket-${itemNumber}`);
+          ticketElement.appendChild(ul);
+        } else {
+          list.appendChild(ul);
+        }
       }
     });
   }

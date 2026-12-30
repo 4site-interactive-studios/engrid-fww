@@ -266,7 +266,9 @@ export const customScript = function (App, EnForm) {
         ul.appendChild(innerDiv);
 
         const itemNumber = [...descriptionLists].findIndex((listItem) => listItem === list) + 1;
-        createPerksDiv(ticketsIncludedAndPerksContainer, itemNumber, ul, list);
+        if (isNewTicketingPage) {
+          createPerksDiv(ticketsIncludedAndPerksContainer, itemNumber, ul, list);
+        }
 
         items.forEach((item) => {
           if (item.includes("++")) {
@@ -277,10 +279,15 @@ export const customScript = function (App, EnForm) {
           innerDiv.appendChild(li);
         });
 
-        const ticketElement = document.getElementById(`ticket-${itemNumber}`);
-        ticketElement.appendChild(ul);
-      }
+        if (isNewTicketingPage) {
+          const ticketElement = document.getElementById(`ticket-${itemNumber}`);
+          ticketElement.appendChild(ul);
+        } else {
+          list.appendChild(ul)
+        }
 
+        
+      }
     });
   }
   makeDescriptionLists();
