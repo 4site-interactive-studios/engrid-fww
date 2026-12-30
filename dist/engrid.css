@@ -19,7 +19,7 @@
  *
  *  ENGRID PAGE TEMPLATE ASSETS
  *
- *  Date: Wednesday, December 30, 2026 @ 09:03:58 ET
+ *  Date: Wednesday, December 30, 2026 @ 13:15:26 ET
  *  By: pedroluan
  *  ENGrid styles: v0.28.9
  *  ENGrid scripts: v0.28.9
@@ -10763,8 +10763,8 @@ body[data-engrid-theme=fwa][data-engrid-subtheme=multistep].multistep-consolidat
   display:flex;
   flex-direction:row;
   gap:4.5px;
-  margin-bottom:12px;
-  margin-top:6px;
+  margin-bottom:20px;
+  margin-top:4px;
 }
 .date-time-container .date-time-item h3{
   font-size:20px;
@@ -10784,16 +10784,43 @@ body[data-engrid-theme=fwa][data-engrid-subtheme=multistep].multistep-consolidat
 }
 
 body.new-ticketing-page .en__ticket--ENBL{
-  background-color:initial;
+  background:#0000;
   border:none !important;
+  border-bottom:1px dashed var(--color_black) !important;
   border-radius:0 !important;
-  transition:background-color .3s ease-in-out;
+  padding:22px 22px 42px !important;
+  position:relative;
+  z-index:0;
 }
-body.new-ticketing-page .en__ticket--ENBL.active{
-  background-color:#eff5fb !important;
+body.new-ticketing-page .en__ticket--ENBL:before{
+  background:linear-gradient(180deg, #eff5fb calc(100% - 20px), #0000 20px);
+  content:"";
+  inset:0;
+  opacity:0;
+  pointer-events:none;
+  position:absolute;
+  transition:opacity .3s ease-in-out;
+  z-index:-1;
+}
+body.new-ticketing-page .en__ticket--ENBL.active:before{
+  opacity:1;
 }
 body.new-ticketing-page .en__ticket--ENBL .en__ticket__name{
   cursor:pointer;
+  font-family:GraphikBlack;
+  font-size:32px;
+  font-weight:600;
+  line-height:32px;
+  margin-bottom:14px;
+}
+body.new-ticketing-page .en__ticket--ENBL .en__ticket__desc{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  transition:gap .3s ease-in-out;
+}
+body.new-ticketing-page .en__ticket--ENBL .en__ticket__desc.active{
+  gap:33px;
 }
 body.new-ticketing-page .en__ticket--ENBL .checked-list{
   display:grid;

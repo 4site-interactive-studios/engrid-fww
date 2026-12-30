@@ -3,8 +3,8 @@
     flex-direction: row;
     gap: 4.5px;
     align-items: center;
-    margin-bottom: 12px;
-    margin-top: 6px;
+    margin-bottom: 20px;
+    margin-top: 4px;
 
     .date-time-item {
         h3 {
@@ -35,15 +35,46 @@ body.new-ticketing-page{
     .en__ticket--ENBL {
         border: none !important;
         border-radius: 0 !important;
-        background-color: transparent;
-        transition: background-color 0.3s ease-in-out;
+        padding: 22px !important;
+        padding-bottom: 42px !important;
+        border-bottom: 1px dashed var(--color_black) !important;
+        position: relative;
+        z-index: 0;
+        background: transparent;
 
-        &.active {
-            background-color: #EFF5FB !important;
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: linear-gradient(to bottom, #EFF5FB calc(100% - 20px), transparent 20px);
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        &.active::before {
+            opacity: 1;
         }
 
         .en__ticket__name {
             cursor: pointer;
+            font-family: GraphikBlack;
+            font-size: 32px;
+            line-height: 32px;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .en__ticket__desc {
+            display: flex;
+            flex-direction: column;
+            gap: 0px;
+            transition: gap 0.3s ease-in-out;
+
+            &.active {
+                gap: 33px;
+            }
         }
 
         .checked-list {

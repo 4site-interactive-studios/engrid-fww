@@ -238,7 +238,7 @@ export const customScript = function (App, EnForm) {
         ul.appendChild(innerDiv);
 
         const itemNumber = [...descriptionLists].findIndex((listItem) => listItem === list) + 1;
-        createPerksDiv(ticketsIncludedAndPerksContainer, itemNumber, ul);
+        createPerksDiv(ticketsIncludedAndPerksContainer, itemNumber, ul, list);
 
         items.forEach((item) => {
           if (item.includes("++")) {
@@ -270,7 +270,7 @@ export const customScript = function (App, EnForm) {
     ticketsIncludedAndPerksContainer.appendChild(ticketsIncludedDiv);
   }
 
-  function createPerksDiv(ticketsIncludedAndPerksContainer, itemNumber, checkedListElement) {
+  function createPerksDiv(ticketsIncludedAndPerksContainer, itemNumber, checkedListElement, list) {
     const perksDiv = document.createElement("div");
     perksDiv.classList.add("perks");
     const perksP = document.createElement("p");
@@ -280,10 +280,10 @@ export const customScript = function (App, EnForm) {
     ticketsIncludedAndPerksContainer.appendChild(perksDiv);
 
     checkedListElement.classList.add("hidden");
-    handleShowPerks(ticketsIncludedAndPerksContainer,perksDiv, perksP, itemNumber, checkedListElement);
+    handleShowPerks(ticketsIncludedAndPerksContainer,perksDiv, perksP, itemNumber, checkedListElement, list);
   }
 
-  function handleShowPerks(ticketsIncludedAndPerksContainer, perksDiv, perksP, itemNumber, checkedListElement) {
+  function handleShowPerks(ticketsIncludedAndPerksContainer, perksDiv, perksP, itemNumber, checkedListElement, list) {
     ticketsIncludedAndPerksContainer.addEventListener("click", () => {
       togglePerks();
     });
@@ -292,9 +292,9 @@ export const customScript = function (App, EnForm) {
     ticketNameElement.addEventListener("click", () => {
       togglePerks();
     });
-
     function togglePerks() {
       perksP.classList.toggle("active");
+      list.classList.toggle("active");
 
       if (perksP.classList.contains("active")) {
         updatePerksText("Close perks", perksDiv, perksP);
