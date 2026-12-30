@@ -184,18 +184,48 @@ export const customScript = function (App, EnForm) {
   }
 
   // EVENT PAGE JS
-  function addIdToTicketsAndTitles() {
+  const isNewTicketingPage = document.body.classList.contains('new-ticketing-page');
+  function transformTicketsHtml() {
+    if(!isNewTicketingPage) return;
     const ticketsList = document.querySelectorAll(".en__ticket--ENBL");
 
     ticketsList.forEach((ticket) => {
       const ticketNumber = [...ticketsList].findIndex((t) => t === ticket) + 1;
-      ticket.setAttribute("id", `ticket-${ticketNumber}`);
-
-      const ticketName = ticket.querySelector('.en__ticket__name');
-      ticketName?.setAttribute("id", `ticket-name-${ticketNumber}`);
+      addIdToTicketsAndTitles(ticket, ticketNumber);
+      addPriceAndQuantityContainer(ticket);
+      addInfoAndPriceAndQuantityContainer(ticket)
     })
   }
-  addIdToTicketsAndTitles();
+  function addIdToTicketsAndTitles(ticket, ticketNumber) {
+    ticket.setAttribute("id", `ticket-${ticketNumber}`);
+    const ticketName = ticket.querySelector('.en__ticket__name');
+    ticketName?.setAttribute("id", `ticket-name-${ticketNumber}`);
+  }
+
+  function addPriceAndQuantityContainer (ticket) {
+    const infoContainer = ticket.querySelector(".en__ticket__field--info");
+    const priceElement = ticket.querySelector(".en__ticket__field--cost");
+    const quantityElement = ticket.querySelector(".en__ticket__field--quantity");
+    const priceAndQuantityContainer = document.createElement("div");
+    priceAndQuantityContainer.classList.add("price-and-quantity-container");
+    infoContainer.after(infoContainer, priceAndQuantityContainer);
+    priceAndQuantityContainer.appendChild(priceElement);
+    priceAndQuantityContainer.appendChild(quantityElement);
+  }
+
+  function addInfoAndPriceAndQuantityContainer (ticket) {
+    const infoContainer = ticket.querySelector(".en__ticket__field--info");
+    const priceAndQuantityContainer = ticket.querySelector(".price-and-quantity-container")
+
+    const infoAndPriceAndQuantityContainer = document.createElement("div")
+    infoAndPriceAndQuantityContainer.classList.add("info-and-price-and-quantity-container")
+    infoAndPriceAndQuantityContainer.appendChild(infoContainer)
+    infoAndPriceAndQuantityContainer.appendChild(priceAndQuantityContainer)
+    
+    ticket.appendChild(infoAndPriceAndQuantityContainer)
+  }
+  transformTicketsHtml();
+
   // Allows ticket editor to make an unordered list with checkmark bullets by separating items with '@@'
   function makeDescriptionLists() {
     const descriptionLists = document.querySelectorAll(".en__ticket__desc");
@@ -216,8 +246,6 @@ export const customScript = function (App, EnForm) {
       }
 
       list.innerHTML = "";
-
-      const isNewTicketingPage = document.body.classList.contains('new-ticketing-page');
 
       const ticketsIncludedAndPerksContainer = document.createElement("div");
       ticketsIncludedAndPerksContainer.classList.add("tickets-included-and-perks-container");
@@ -249,7 +277,8 @@ export const customScript = function (App, EnForm) {
           innerDiv.appendChild(li);
         });
 
-        list.appendChild(ul);
+        const ticketElement = document.getElementById(`ticket-${itemNumber}`);
+        ticketElement.appendChild(ul);
       }
 
     });

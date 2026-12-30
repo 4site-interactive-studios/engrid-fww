@@ -33,10 +33,12 @@
 
 body.new-ticketing-page{
     .en__ticket--ENBL {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
         border: none !important;
         border-radius: 0 !important;
         padding: 22px !important;
-        padding-bottom: 42px !important;
         border-bottom: 1px dashed var(--color_black) !important;
         position: relative;
         z-index: 0;
@@ -57,6 +59,70 @@ body.new-ticketing-page{
             opacity: 1;
         }
 
+        .info-and-price-and-quantity-container {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+        }
+
+        .checked-list {
+            display: grid;
+            grid-template-rows: 1fr;
+            transition: grid-template-rows 0.3s ease;
+            padding-left: 0px;
+            margin-top: 0px !important;
+            margin-bottom: 0px !important;
+            padding-bottom: 22px;
+
+            .checked-list-inner {
+                display: grid;
+                grid-template-columns: 1fr;
+                grid-column-gap: 16px;
+                grid-row-gap: 14px;
+                overflow: hidden;
+                min-height: 0;
+                opacity: 1;
+                transition:
+                    opacity 0.22s ease 0.08s,
+                    visibility 0s linear 0s;
+
+                
+                li {
+                    position: relative;
+                    padding-left: 21px;
+                    list-style: none;
+                }
+
+                li::before {
+                    color: #0057b8;
+                    content: "✓";
+                    display: block;
+                    font-weight: 700;
+                    left: 0;
+                    position: absolute;
+                    top: 0;
+                    width: 15px;
+                }
+            }
+
+            .checked-list-inner:has(> :nth-child(2)) {
+                grid-template-columns: repeat(2, 1fr);
+            } 
+
+            &.hidden {
+                grid-template-rows: 0fr;
+                padding-bottom: 0px;
+
+                .checked-list-inner {
+                    opacity: 0;
+                    visibility: hidden;
+                    transition:
+                        opacity 0.18s ease 0s,
+                        visibility 0s linear 0.18s;
+                }
+            }
+        }
+
         .en__ticket__name {
             cursor: pointer;
             font-family: GraphikBlack;
@@ -69,38 +135,63 @@ body.new-ticketing-page{
         .en__ticket__desc {
             display: flex;
             flex-direction: column;
-            gap: 0px;
-            transition: gap 0.3s ease-in-out;
-
-            &.active {
-                gap: 33px;
-            }
         }
 
-        .checked-list {
-            display: grid;
-            grid-template-rows: 1fr;
-            transition: grid-template-rows 0.3s ease;
+        .price-and-quantity-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-items: flex-end;
 
-            .checked-list-inner {
-                overflow: hidden;
-                min-height: 0;
-                opacity: 1;
-                transition:
-                    opacity 0.22s ease 0.08s,
-                    visibility 0s linear 0s;
+            .en__ticket__price {
+                font-family: var(--h1_font-family);
+                font-size: 32px;
+                line-height: 32px;
             }
 
-            &.hidden {
-                grid-template-rows: 0fr;
+            .en__ticket__selector {
+                margin: 0 !important;
+                align-items: center;
+                top: 0 !important;
 
-                .checked-list-inner {
-                    opacity: 0;
-                    visibility: hidden;
-                    transition:
-                        opacity 0.18s ease 0s,
-                        visibility 0s linear 0.18s;
+                .en__ticket__minus {
+                    top: 0 !important;
+                    content: url('data:image/svg+xml,<svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="32" height="32" rx="16" fill="%23F5F5F5"/><rect x="1" y="1" width="32" height="32" rx="16" stroke="%23BDBDBD" stroke-width="2"/><rect x="9" y="16" width="16" height="2" fill="%23BDBDBD"/></svg>');
+                    filter: none !important;
+                    background-image: none !important;
+                    border: none !important;
+                    margin: 0 !important;
+                    height: 34px !important;
+                    width: 34px !important;
+                    pointer-events: none;
                 }
+
+                .en__ticket__quantity {
+                    width: 26px !important;
+                    height: 34px !important;
+                    margin: 0px 10px !important;
+                    pointer-events: none;
+                }
+
+                .en__ticket__plus {
+                    top: 0 !important;
+                    content: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" fill="transparent"/><rect x="1" y="1" width="32" height="32" rx="16" fill="transparent"/><rect x="1" y="1" width="32" height="32" rx="16" stroke="black" stroke-width="2"/><rect x="9" y="16" width="16" height="2" fill="black"/><rect x="16" y="9" width="2" height="16" fill="black"/></svg>');
+                    background-image: none !important;
+                    border: none !important;
+                    filter: none !important;
+                    margin: 0 !important;
+                    height: 34px !important;
+                    width: 34px !important;
+                }
+            }
+
+            
+        }
+
+        .price-and-quantity-container.activated {
+            .en__ticket__minus {
+                pointer-events: auto;
+                content: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 34 34" fill="none"><rect x="1" y="1" width="32" height="32" rx="16" stroke="black" stroke-width="2"/><rect x="9" y="16" width="16" height="2" fill="black"/></svg>');            
             }
         }
         
@@ -172,6 +263,37 @@ body.new-ticketing-page{
         h3, p {
             font-size: 16px !important;
             line-height: 20px !important;
+        }
+    }
+
+    body.new-ticketing-page{
+        .en__ticket--ENBL { 
+           padding: 16px 8px !important; 
+        }
+
+        .en__ticket__name, .en__ticket__price {
+            font-size: 28px !important;
+        }
+
+        .en__ticket__name {
+            margin-bottom: 12px !important;
+        }
+
+        .en__ticket__field--cost {
+            text-align: right !important;
+        }
+
+
+        .checked-list {
+            padding-bottom: 16px !important; 
+
+            &.hidden {
+                padding-bottom: 0px !important; 
+            }
+        }
+
+        .checked-list-inner {
+            grid-template-columns: 1fr !important; 
         }
     }
 
